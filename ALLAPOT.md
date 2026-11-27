@@ -552,7 +552,14 @@ A felhasználó **nem fejlesztő** — magyarul, laikusbarátan, tömören.
    TELEPÍTVE (2026-11-27, a tulajdonos).** **Belépés nélkül élesben mérve:** `/admin/helyszinek`, `/admin/kategoriak`, `/admin/kategoriak/create`
    → 302 a belépésre (az útvonalak élnek); `helyszin-szerkeszto.css` és az új `terkep-szerkeszto.js` 200; a publikus `/helyszinek` 0,41 s,
    `/programok` 0,61 s (változatlan). **PROMPT-22 élesben:** `forgatag.ro/forgatag2027/public/index.php` → **403** (eddig 500), `/storage/…` → 404.
-   **Belépve még NEM mérve** (lent). A telepítés naplójában egyszer: `… hiányzó helyszín pótolva` / `a 8 pótlandó helyszín már mind megvan`,
+   **Belépve élesben mérve (2026-11-27, szuperadmin, beépített böngésző):** Helyszínek: 69 helyszín, a számlálók 27 / 11 / 23, a Vár alatt 34
+   terem, a menüben Tartalom → Helyszínek / Kategóriák · próba-helyszín felvéve a Vár alá → a listán a szülő jelölőjével, saját lapja 200, a
+   Vár publikus lapján is ott → törölve (értesítéssel, újra 69) · a „térkép ↗” a térkép-szerkesztőt a helyszínnel kiválasztva nyitja ·
+   Kategóriák: a Borkert törlés-ablaka „⚠ 9 program válik KATEGÓRIA NÉLKÜLIVÉ (ebből 8 közzétett, 7 tesztprogram)… 1 programgazda…” —
+   Mégsem-mel zárva, nem töröltünk · **PROMPT-22:** a jóvá nem hagyott fotó fejléce `no-store, private` (élesben mérve).
+   **Nem mérve élesben:** a próba-helyszín a `/bekuldes` helyszínválasztójában (programgazda-belépés kell — ugyanaz a lekérdezés, teszt
+   őrzi) · kategóriagazda-fiókkal a két cím → 403 (helyben mind a 8 szerepkörrel böngészőből mérve; élesben a tulajdonos egy valódi
+   kategóriagazda-fiókjával, az élesítés előtti szerepkör-körben). A telepítés naplójában egyszer: `… hiányzó helyszín pótolva` / `a 8 pótlandó helyszín már mind megvan`,
    onnantól `a helyszín-pótlás … egyszeri lépése már lefutott`. **Élesben megnézendő (belépve):** Tartalom → Helyszínek (a három számláló,
    egy helyszín „térkép ↗”), egy próba-helyszín felvétele → megjelenik-e a `/bekuldes` helyszínválasztójában → törlése; Tartalom →
    Kategóriák → egy kategória törlés-ablaka (csak megnyitni, NEM törölni); **kategóriagazda-fiókkal** a `/admin/helyszinek` és
