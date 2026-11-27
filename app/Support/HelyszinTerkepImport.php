@@ -19,10 +19,18 @@ use RuntimeException;
  *    beállított értékhez nem nyúl). A 2026-ban pozíció nélküli pozíció nélkül marad; a szélre tett ugyanúgy a szélen lesz;
  *    a terem (szülővel) a szülő jelölőjén.
  * A csomag: database/import/helyszin-terkep-2026.json (nyilvános adat; a fejlesztőgépen készül a mentésből).
+ *
+ * ⚠ Az 1. és a 2. lépés EGYSZERI (PROMPT-23, 2026-11-23): mióta a helyszínek az adminban kezelhetők (Tartalom → Helyszínek),
+ * egy törölt pótlandó helyszínt a következő telepítés NEM hozhat vissza, és egy szándékosan kiürített román nevet sem tölthet
+ * újra — az néma felülírás lenne. A jelölés az ADATBÁZISBAN van (`settings.helyszin_potlas`): egy ürítés után újra lefut.
+ * A 3. lépést továbbra is a `map_set_at` őrzi.
  */
 class HelyszinTerkepImport
 {
     public const CSOMAG = 'database/import/helyszin-terkep-2026.json';
+
+    /** Az 1–2. lépés lefutásának jelölése a `settings` táblában (nem a Beállítások lap blokkja — technikai jelölés). */
+    public const JELOLES = 'helyszin_potlas';
 
     /** A 2027-es kezdőlistából hiányzó, 2027-ben is helyszínként megtartott 2026-os helyszínek (tulajdonosi döntés, 2026-11-04). */
     public const POTLANDO = ['var-csicsergo-1', 'var-csicsergo-2', 'bernady-haz', 'var-pulzus-by-rmdsz-maros',
@@ -76,9 +84,10 @@ class HelyszinTerkepImport
         $kitoltve = 0;
         $nincsListan = [];
         $pozicioNelkul = [];
-        DB::transaction(function () use ($sorok, &$potolva, &$roman, &$kitoltve, &$nincsListan, &$pozicioNelkul): void {
-            // 1. A 8 hiányzó helyszín (a szülő a 2026-os, ha a 2027-es listában megvan).
-            foreach (self::POTLANDO as $slug) {
+        $egyszeri = ! Settings::has(self::JELOLES);
+        DB::transaction(function () use ($sorok, $egyszeri, &$potolva, &$roman, &$kitoltve, &$nincsListan, &$pozicioNelkul): void {
+            // 1. A 8 hiányzó helyszín (a szülő a 2026-os, ha a 2027-es listában megvan) — EGYSZER (lásd fent).
+            foreach ($egyszeri ? self::POTLANDO : [] as $slug) {
                 $s = $sorok->get($slug) ?? throw new RuntimeException("a pótlandó „{$slug}” helyszín nincs a csomagban");
                 if (Venue::query()->where('slug', $slug)->exists()) {
                     continue;
@@ -98,8 +107,8 @@ class HelyszinTerkepImport
 
                     continue;
                 }
-                // 2. Román név és cím — csak az üresbe.
-                foreach (['name_ro', 'address_ro'] as $mezo) {
+                // 2. Román név és cím — csak az üresbe, és csak EGYSZER (lásd fent).
+                foreach ($egyszeri ? ['name_ro', 'address_ro'] : [] as $mezo) {
                     if (blank($v->{$mezo}) && filled($s[$mezo])) {
                         $v->{$mezo} = $s[$mezo];
                     }
@@ -131,9 +140,14 @@ class HelyszinTerkepImport
             }
         });
 
-        $naplo($potolva ? count($potolva) . ' hiányzó helyszín pótolva (tulajdonosi döntés, 2026-11-04): ' . implode(' · ', $potolva) . '.'
-            : 'a 8 pótlandó helyszín már mind megvan.');
-        $naplo("{$roman} helyszín román neve/címe pótolva a 2026-os mentésből (a kitöltötthöz nem nyúlt).");
+        if ($egyszeri) {
+            Settings::save([self::JELOLES => ['kesz' => now()->toIso8601String()]]);
+            $naplo($potolva ? count($potolva) . ' hiányzó helyszín pótolva (tulajdonosi döntés, 2026-11-04): ' . implode(' · ', $potolva) . '.'
+                : 'a 8 pótlandó helyszín már mind megvan.');
+            $naplo("{$roman} helyszín román neve/címe pótolva a 2026-os mentésből (a kitöltötthöz nem nyúlt).");
+        } else {
+            $naplo('a helyszín-pótlás és a román nevek egyszeri lépése már lefutott — a helyszíneket mostantól az admin kezeli (Tartalom → Helyszínek).');
+        }
         $naplo("{$kitoltve} helyszín térkép-adata kitöltve a 2026-os mentésből (a már beállítotthoz nem nyúlt).");
         if ($pozicioNelkul) {
             $naplo('2026-ban sem volt pozíciója (a térkép-szerkesztőben kell a helyére húzni): ' . implode(' · ', $pozicioNelkul));

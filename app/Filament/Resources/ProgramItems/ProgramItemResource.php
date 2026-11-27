@@ -139,6 +139,9 @@ class ProgramItemResource extends Resource
                 SelectFilter::make('category')->label('Kategória')
                     ->relationship('category', 'name_hu', fn (Builder $query) => $query->orderBy('sort'))
                     ->searchable()->preload(),
+                // A törölt kategória programjai (PROMPT-23: a törlés árvásít) — különben semmilyen szűrővel nem találhatók meg.
+                Filter::make('kategoria_nelkul')->label('Kategória nélkül')->toggle()
+                    ->query(fn (Builder $query) => $query->whereNull('category_id')),
                 SelectFilter::make('venue')->label('Helyszín')
                     ->relationship('venue', 'name', fn (Builder $query) => $query->orderBy('name'))
                     ->searchable()->preload(),

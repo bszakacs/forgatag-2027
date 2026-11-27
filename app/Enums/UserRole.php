@@ -133,6 +133,15 @@ enum UserRole: string
     }
 
     /**
+     * A kategóriák kezelése (Tartalom → Kategóriák, PROMPT-23): név HU/RO, sorrend, új, törlés. A kategóriagazda NEM — az
+     * övé csak a saját kategóriájának a programjai; a kategória maga közös törzsadat (a beküldés és a jog is erre épül).
+     */
+    public function canManageCategories(): bool
+    {
+        return in_array($this, [self::SuperAdmin, self::Coordinator], true);
+    }
+
+    /**
      * A Családi Olimpia jelentkezései (PROMPT-20). 2026-ban külön „Olimpia-koordinátor” szerep vitte; a programkoordinátor is
      * kezelheti. A kategóriagazda, a fordító és a csak-olvasó NEM (gyerekek neve és életkora van benne).
      */

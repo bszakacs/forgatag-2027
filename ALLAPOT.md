@@ -4,7 +4,7 @@
 > **Ezt a fájlt minden kör VÉGÉN frissíteni kell** — a 2026-os `HANDOFF.md` azért vált
 > használhatatlanná, mert senki nem frissítette.
 
-**Utolsó frissítés:** 2026-11-19 este (PROMPT-21: kedvencek + naptár-export telepítve és élesben mérve; hátra a valódi telefonos naptár-próba)
+**Utolsó frissítés:** 2026-11-23 (PROMPT-23: helyszínek és kategóriák az adminban — kész helyben, telepítendő; előtte PROMPT-22: átvizsgálás, `ATVIZSGALAS.md`)
 
 ---
 
@@ -515,7 +515,59 @@ A felhasználó **nem fejlesztő** — magyarul, laikusbarátan, tömören.
     „ugyanaz a kártya”) · a felugró ablak „Mentés” gombja megjelölve sem színeződik (2026-ban sem) · a régi 2026-os böngészőbeli kedvencek
     (más kulccsal, 2026-os programokra) nem jönnek át · a kedvenclisták nem évülnek el (később takarítható: ami egy évig nem változott).
 
+- **Helyszínek és kategóriák az adminban** (`PROMPT-23`, 2026-11-23) — **kész HELYBEN, még NINCS kint.** Az `ATVIZSGALAS.md` 7. nyitott
+  pontja lezárva. Menü: **Tartalom → Helyszínek** és **Tartalom → Kategóriák** (nincs új főmenüpont). Részletek: CLAUDE.md 8. pont.
+  - **Helyszínek** (`/admin/helyszinek`): saját fa-szerkesztő a menü mintájára, bővítmény nélkül — **fogd-és-vidd** egy másik helyszín alá
+    (terme lesz) vagy a fő szintre, és **nyíl-gombok** (→ a fölötte álló helyszín terme lesz, ← önálló lesz) — mobilon ez a biztos út;
+    bármely szülő a Szerkesztés ablakban is választható. Legfeljebb 2 szint. Új helyszín: név HU/RO, cím HU/RO, szülő.
+  - **Átnézéshez (a 59/52/46-os kérdéshez):** fent a darabszám és három szűrő — **program nélkül · térkép-pozíció nélkül · román név nélkül**
+    (ma helyben: 69 helyszínből 25 / 13 / 23); soronként a programszám (vázlat és teszt is, „ebből N teszt”), a termeié külön, a térkép-állapot
+    („Város · 37.”, „a Város szélén”, „a szülő jelölője”, „nincs térkép-pozíció”), a román név hiánya, **„térkép ↗”** (a térkép-szerkesztő
+    ezzel a helyszínnel kiválasztva nyílik) és **„lap ↗”**. A felület nem dönt, melyik maradjon.
+  - **Törlés:** program vagy terem nélküli helyszín törölhető; ha van, az ablak kimondja az okot („1 program tartozik hozzá (ebből 1
+    tesztprogram…)”), és Törlés gomb nincs — a modell is őrzi.
+  - **Kategóriák** (`/admin/kategoriak`): név HU/RO, sorrend húzással (a kereső szűrőjében és a beküldő űrlap választójában számít; a
+    publikus kategórialista ábécés, mint 2026-ban). **Törlés előtt** az ablak kiírja: „⚠ 8 program válik KATEGÓRIA NÉLKÜLIVÉ (ebből 8
+    közzétett, 7 tesztprogram)…”, hány programról esik le mint további kategória, hány programgazda és kategóriagazda veszti el. A programok
+    megmaradnak (teszttel). Utána: értesítés, **nyitólapi figyelmeztetés** („N program kategória nélkül van”, a tesztprogram nem számít), és
+    új szűrő a Programok listán: **„Kategória nélkül”** (eddig semmilyen szűrővel nem lehetett megtalálni őket).
+  - **Extra űrlapmezők:** a kategória lapján kiírva — „1 extra mezőt is kér: Fellépő / zenekar neve (kötelező)”, illetve „CSAK az alapmezők
+    vannak … nem hiba, … csak fejlesztő veheti fel”; a listában „N extra mező” / „csak alapmezők”. Az 5. adósság őre (nyitólap) változatlan.
+  - **Jog:** `CategoryPolicy` + `VenuePolicy`, új kérdés: `UserRole::canManageCategories` (szuperadmin, koordinátor); a helyszín a meglévő
+    `canEditVenues`. **Mind a 8 szerepkörrel böngészőből, a közvetlen címeket begépelve:** szuperadmin, koordinátor 200; kategóriagazda,
+    fordító, arculat-szerkesztő, csak-olvasó, olimpia- és önkéntes-koordinátor **403**, és a menüben sem látják. Teszt: minden szerepkörre.
+  - **Böngészőben végigpróbálva (helyben):** új helyszín → valódi egérhúzással egy másik alá → adatbázisban ellenőrizve → 375 px-en a „←”
+    nyíllal vissza → törlés; programos helyszín törlése → az ok, gomb nélkül; új kategória → „csak alapmezők” szöveg → törlés értesítéssel;
+    a „térkép ↗” átlépés. 375 px-en vízszintes görgetés nincs. **290 teszt zöld** (új: `HelyszinKategoriaAdminTest`, 19).
+  - Döntések (egy-egy sor): a helyszínek sorrendje **ábécé** (minden publikus lista és az űrlap is név szerint rendez — külön sorrend-mező
+    holt adat lenne), ezért a húzás csak a hova-tartozást írja, és ezt a felület ki is mondja · a slug (link-cím) létrehozás után **nem írható
+    át** (a kategóriánál az extra mezők kulcsa, a helyszínnél a térkép-behozatalé és a régi linkeké) · azonos nevű helyszín/kategória nem
+    vehető fel · programos vagy termes helyszín **nem törölhető** (a program a publikus lapon helyszín nélkül maradna) · a telepítés helyszín-
+    pótló és román-név lépése (`HelyszinTerkepImport` 1–2.) mostantól **egyszeri** (`settings.helyszin_potlas`), különben egy törölt pótolt
+    helyszínt vagy kiürített román nevet a következő telepítés némán visszaírna; a térkép-lépést továbbra is a `map_set_at` őrzi.
+
 ## Ami MOST folyik
+
+0. **Helyszínek és kategóriák az adminban (PROMPT-23, 2026-11-23)** — **kész helyben, NINCS feltolva és telepítve** (a PROMPT-22 három
+   javításával együtt megy ki). Telepítés után a naplóban egyszer: `… hiányzó helyszín pótolva` / `a 8 pótlandó helyszín már mind megvan`,
+   onnantól `a helyszín-pótlás … egyszeri lépése már lefutott`. **Élesben megnézendő (belépve):** Tartalom → Helyszínek (a három számláló,
+   egy helyszín „térkép ↗”), egy próba-helyszín felvétele → megjelenik-e a `/bekuldes` helyszínválasztójában → törlése; Tartalom →
+   Kategóriák → egy kategória törlés-ablaka (csak megnyitni, NEM törölni); **kategóriagazda-fiókkal** a `/admin/helyszinek` és
+   `/admin/kategoriak` begépelve → 403.
+
+0. **Az élesítés előtti átvizsgálás (PROMPT-22, 2026-11-23)** — **kész helyben; a jelentés: `ATVIZSGALAS.md`** (mit, hogyan, mérhető eredménnyel).
+   · **Adatszivárgást, kívülről elérhető személyes adatot NEM találtam** (8 szerepkör × 36 cím böngészőből, helyben; kijelentkezve helyben és élesben).
+   · **3 javítás, helyben tesztelve, NINCS kint:** (1) a jóvá nem hagyott fotó `no-store` (eddig a böngésző egy órán át megőrizte → kilépés
+     után a következő belépő ugyanazon a gépen látta — mérve, a javítás után visszamérve: 404); (2) a zárt tár általános `/storage/…`
+     útvonala megszűnt (`serve => false`); (3) `public/.htaccess`: a `forgatag.ro/forgatag2027/…` cím tiltva (ma 500, egy fődomain-PHP-frissítés
+     után második bejárat lenne). **271 teszt zöld.**
+   · **Napi mentés: `scripts/napi-mentes.sh` + `scripts/mentes-visszatoltes-proba.sh`** — helyben a visszatöltött adatbázis táblánként betűre
+     egyezik (CHECKSUM), a csendben félbeszakadó mentést elkapja. **A tárhelyen még NINCS beállítva.**
+   **Hátra (a tulajdonossal):** (1) telepítés; utána élesben: `forgatag.ro/forgatag2027/public/index.php` → 403, egy fotó fejléce `no-store`;
+   (2) **a mentés cronja + a Cron Email** (`ATVIZSGALAS.md` 4. pont, 2. lépés); (3) **az első éles visszatöltés-próba** egyszeri cronnal
+   (ugyanott, 3. lépés) — a kimenetét (`mentesek/visszatoltes-proba.txt`) küldd el; (4) heti letöltés a NAS-ra/gépre, NEM felhőbe;
+   (5) élesítés előtt a szerepkörök egy köre valódi fiókokkal; (6) cPanel „Resource Usage”: az egyidejű folyamatok korlátja (a programkereső
+   10 egyidejű kérésnél 1,3 s).
 
 0. **A kedvencek és a naptár élesítése (PROMPT-21)** — **telepítve (`a308facb`) és ÉLESBEN MÉRVE (2026-11-19, proba.forgatag.ro):**
    · a lapok 200, 0,3–0,65 s; a programkereső forrásában 104 szív, mind semleges (`aria-pressed="false"`), egy sem tiltott;
@@ -711,7 +763,9 @@ A felhasználó **nem fejlesztő** — magyarul, laikusbarátan, tömören.
 9. ~~**A fordítási lánc**~~ — **kész helyben (2026-11-18, PROMPT-19)**, fent; az élesítés a tulajdonos 3 lépése után.
 10. **Élesbe tétel** — **a legutolsó lépés**, lásd lentebb. Addig nem téma.
 
-**A hátralévő űrlap: a szabadulószoba** (`PROMPT-03`) — **egyelőre NEM kell** (tulajdonosi döntés, 2026-11-18). Az olimpia és az önkéntes
+**A hátralévő űrlap: a szabadulószoba** (`PROMPT-03`) — **NEM kell, és lehet, hogy 2027-ben nem is lesz
+szabadulószoba** (tulajdonosi döntés, 2026-11-23). **Ne tervezz vele.** Ha mégis lesz, akkor készül el,
+akkor is a meglévő mintára. Az olimpia és az önkéntes
 kész (PROMPT-20). Ha jön: ugyanaz a minta (`App\Support\PublikusUrlap`, `throttle:jelentkezes`, Beállítások-blokk, `NotificationTopic::blokk`).
 
 ## Az élesbe tétel
@@ -725,9 +779,10 @@ nem nyúlunk.**
 1. ~~`public/css/tema.css` ideiglenes~~ — **törlesztve 2026-10-21** (a fájl törölve, nincs rá hivatkozás).
 2. ~~Hiányzik a világos/sötét váltó a beküldő űrlapon~~ — **törlesztve 2026-10-21** (◐, a 2026-os
    űrlap világos palettájával; az Arculat-szerkesztőben a „Világos” oszlop állítja).
-3. **A koordinátor nem látja a fotót** olyan felületen, ahol még nincs megoldva — új felület
+3. *(2026-11-23 átnézve: új felület nem hozott fotót; a koordinátor a program lapján látja.)* **A koordinátor nem látja a fotót** olyan felületen, ahol még nincs megoldva — új felület
    építésekor ellenőrizni.
-4. **Export, import és helyszín-lap** még nem létezik; amikor megépül, **kategóriagazda-fiókkal
+4. **Export és import** még nem létezik *(2026-11-23 keresve: egyetlen export/import művelet és kapcsolat-kezelő sincs. A helyszín- és a
+   kategória-lap 2026-11-23-án megépült (PROMPT-23), és kategóriagazda-fiókkal böngészőből, közvetlen címmel végigpróbálva: 403.)*; amikor megépül, **kategóriagazda-fiókkal
    végig kell próbálni**, a közvetlen címet is begépelve. *(A PROMPT-08 új lapjai — hírek, menü, aloldalak —
    így végigpróbálva, 2026-10-28: mind 403.)*
 5. ~~**Élő hiba:** a beküldő űrlap extra mezői megszűnt kategória-slugra hivatkoznak~~ — **törlesztve 2026-10-28.**
@@ -738,7 +793,7 @@ nem nyúlunk.**
    (`App\Filament\Widgets\Figyelmeztetesek`), és a teszt a seed-listával is összeveti.
 6. ~~A téma fájljai külön tárban vannak~~ — **törlesztve 2026-10-22**: a médiatár „Arculat” gyűjteményében
    látszanak (ugyanaz a fájl, nem másolat); cserélni továbbra is a /tema-ban lehet.
-7. **Az admin témáját kézzel kell fordítani** (`npm run admin-tema`, a fejlesztőgépen), ha új Filament-nézet
+7. *(2026-11-23: újrafordítva betűre azonos — naprakész.)* **Az admin témáját kézzel kell fordítani** (`npm run admin-tema`, a fejlesztőgépen), ha új Filament-nézet
    új Tailwind-osztályt használ — különben az új osztály a szerveren hatástalan. A lefordított fájl a tárolóban van.
 8. **A Curator három részletét átvettük** (a panel „Fájlok hozzáadása” művelete, a képválasztó panel-indítója, és
    2026-11-14 óta a panel NÉZETE is: `resources/views/mediatar/curator-panel.blade.php` — a feltöltés utáni számláló sor
@@ -781,6 +836,8 @@ nem nyúlunk.**
   Ugyanide tartozik: **23 helyszínnek nincs román neve** — mind olyan, ami csak a 2027-es kezdőlistában van, 2026-ban nem
   (pl. Vár, Csicsergő · Vár, Szűcsök Bástyája · Somostető, szabadtéri amfiteátrum · Spectrum Színház); a román lapon a magyar látszik.
   Kézi fordítás kell (Helyszínek → román név) — nem fordítottam gépen (saját tartalom).
+  **Eszköz hozzá (PROMPT-23):** Tartalom → Helyszínek — a „Program nélkül”, „Térkép-pozíció nélkül”, „Román név nélkül” szűrővel végig
+  lehet menni a listán; a törlés és az átnevezés ott megy. A döntés a szervezőké.
 - ~~A helyszín- és kategórialap kártyáinak szélessége~~ — **eldöntve (2026-11-04): előbb rács, aztán SZABÁLY: bárhol listázunk
   programot, a programkereső sorai listázzák, ugyanaz a kód** („MINDEN a keresőre vezet vissza”). Tudatos eltérés a 2026-ostól
   (ott a napi nézet, a kategória- és a helyszínlap a `ProgramCard` kártyáit mutatta). Részletek: CLAUDE.md, Base-lapok.
@@ -826,5 +883,7 @@ nem nyúlunk.**
   (személyes adat). A mentésben megvannak. *(PROMPT-20: az önkéntes-űrlap kész, és nem kérte — a 2026-os jelentkezések nem jönnek át, a
   mellékletek sem. Ha mégis kell, onnan hozható, a zárt tárba.)*
 - ~~**ÚJ — a „Kedvenc programjaim” lap:** kell-e 2027-ben kedvenclista?~~ — **eldöntve (tulajdonos, 2026-11-19): kell; megépült (PROMPT-21).**
-- Napi automatikus adatbázis-mentés: **be kell állítani, és egyszer vissza is kell tölteni.**
-  Nem elég beállítani — lásd a NAS tanulságát.
+- Napi automatikus adatbázis-mentés: **a szkript kész és helyben visszatöltve bizonyított (PROMPT-22, 2026-11-23); a tárhelyen be kell
+  állítani (cron + Cron Email), és egyszer élesben is vissza kell tölteni** — `ATVIZSGALAS.md` 4. pont.
+- **ÚJ (PROMPT-22) — a mentés hibáját csak a cron-levél jelzi;** nyitólapi jelzés („a legutóbbi mentés X napos”) új funkció lenne. Kell-e?
+- ~~**ÚJ (PROMPT-22) — helyszín- és kategória-admin**~~ — **megépült (PROMPT-23, 2026-11-23)**, lásd fent.

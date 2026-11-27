@@ -765,6 +765,34 @@ koordinátor); az arculat-szerkesztő NEM — a Livewire-mentés is megkérdezi 
   (`terkep.js` előtt betöltve) és a szerkesztő is ezt hívja.
 - Tesztek: `tests/Feature/TerkepSzerkesztoTest.php` (jog szerepkörönként, a három állapot + a publikus térkép adata, minden-vagy-semmi,
   a behozatal nem írja felül).
+- **Átlépés a Helyszínek lapjáról:** `?helyszin=<id>` → a szerkesztő ezt a helyszínt választja ki, a listában megkeresi, és ha a térképen
+  van, a jó fülön felvillantja (`terkep-szerkeszto.js` vége).
+
+**Helyszínek és kategóriák az adminban — kész helyben (2026-11-23, PROMPT-23).** Menü: Tartalom → Helyszínek / Kategóriák (nincs új főmenüpont).
+- **Helyszínek: `App\Filament\Pages\Helyszinek`** (`/admin/helyszinek`) — SAJÁT fa a menü mintájára (`menuk*` nézet + `menu-szerkeszto.css`
+  közös `fgm-` osztályai, a helyszín-specifikus rész `helyszin-szerkeszto.css`, `fgh-`). **Író-út EGY helyen: `App\Support\HelyszinFa`**
+  (`save` a teljes fára, `move` a nyilakra: beljebb = a fölötte álló főhelyszín terme, kijjebb = önálló; `MAX_DEPTH = 2`; hiányos/hibás fát
+  nem ír ki félig). ⚠ **A testvérek sorrendje ÁBÉCÉ** (`ProgramKartya::abc`, mint minden publikus lista és az űrlap) — a fa CSAK a
+  `parent_id`-t írja; sorrend-mező nincs (holt adat lenne). Átnézés: `adatok()` (programszám a sor-szintű szűkítés nélkül, teszt külön, a
+  termeié a szülőn; térkép-állapot — `Venue::vanPozicio`, a terem a szülőéét kapja, mint `Terkep::jeloloje`; román név) + `?szuro=`
+  (`program-nelkul` · `pozicio-nelkul` · `roman-nelkul`) és `?q=` — szűrve lapos lista, NEM rendezhető (a mentés a teljes fát várja).
+- **Kategóriák: `App\Filament\Resources\Categories\CategoryResource`** (`/admin/kategoriak`): `reorderable('sort')` (a sorrend a kereső
+  szűrőjében és a beküldő űrlap választójában számít; a publikus `/kategoriak` ábécés). Az extra mezők jelzése: `CategoryResource::extraLeiras`
+  ← `Category::extraFields()` ← `SubmissionForm::extraFieldsFor` (egy forrás). **Törlés EGY helyen: `CategoryResource::torles()`** (lista +
+  szerkesztőlap) → `Category::torlesSzoveg()`/`torlesHatasa()` (sor-szintű szűkítés nélkül: elsődleges, közzétett, teszt, további kategória,
+  programgazdák, kategóriagazdák). Utána: `Figyelmeztetesek` „N program kategória nélkül van” (teszt nélkül) + a Programok lista
+  „Kategória nélkül” szűrője.
+- **A slug létrehozás után nem írható át** (a kategóriánál az extra mezők kulcsa, a helyszínnél a térkép-behozatalé és a linkeké): a névből
+  készül (`ujSlug`, ütközésnél `-2`), a lap kiírja. Azonos név nem vehető fel.
+- **Törlés-őr a helyszínen:** `Venue::torlesAkadaly()` (programja vagy terme van → nem törölhető, emberi ok) — policy (`Response::deny`) ÉS
+  modell (`deleting`). A felület a modális ablakban mondja ki az okot, Törlés gomb nélkül (telefonon a szürke gomb súgója nem látszana).
+- **Jog:** `VenuePolicy` (`canEditVenues`), `CategoryPolicy` (új: `UserRole::canManageCategories`) — szuperadmin, koordinátor. Kategóriagazda
+  és minden más szerepkör 403 (közvetlen címmel is).
+- **`HelyszinTerkepImport` 1–2. lépése EGYSZERI** (`settings.helyszin_potlas` jelölés) — mióta a helyszín az adminban törölhető/átírható,
+  a telepítés nem hozhat vissza törölt pótolt helyszínt, és nem töltheti újra a kiürített román nevet.
+- Tesztek: `tests/Feature/HelyszinKategoriaAdminTest.php` (19: jog mind a 8 szerepkörrel adat-szolgáltatóval, fa + nyilak + 2 szint, új
+  helyszín → beküldő űrlap, átnézés számai, törlés-őr, egyszeri pótlás, új kategória → választó, extra mezők, törlés árvásít + figyelmeztetés,
+  sorrend, slug).
 
 **Fordítási lánc (HU → RO) — kész helyben (2026-11-18, PROMPT-19).** Döntések: 5. pont. A 2026-os `tooling/translate.mjs` átirata.
 - **Futtató EGY helyen: `App\Services\Forditas\GepiForditas`** — hatókör: a program címe/leírása/jegyinfója (`TranslatableField`),
@@ -888,11 +916,13 @@ BELÉPÉS NÉLKÜL; a beküldő lapok keretében: `bekuldes.layout` + `jelentkez
 
 ### Feljegyezve a későbbi fázisokra (tulajdonosi rögzítés, 2026-10-13)
 
-- **Export, import, helyszín-lap (kapcsolat-kezelő) MÉG NINCS.** A szűkítés modell-szintű, tehát
+- **Export, import MÉG NINCS** *(a helyszín- és a kategória-lap 2026-11-23-án megépült — PROMPT-23, kategóriagazdával végigpróbálva).* A szűkítés modell-szintű, tehát
   ezekre is hatni fog — de amikor elkészülnek, a kategóriagazda fiókjával böngészőből is végig kell
   próbálni őket (a `SorSzintuJogTest` mintájára tesztet is kapnak), és lásd a 4. pont sorba tett
   feladatokra vonatkozó figyelmeztetését.
-- **Napi automatikus adatbázis-mentés — ÁPRILISIG KÖTELEZŐ** (`ATALLAS-TERV.md` kockázati pont). Amint
+- **Napi automatikus adatbázis-mentés — ÁPRILISIG KÖTELEZŐ** (`ATALLAS-TERV.md` kockázati pont). **2026-11-23: `scripts/napi-mentes.sh`
+  (pipefail + zárósor + gzip -t; `~/mentesek/forgatag2027`, 14 nap) és `scripts/mentes-visszatoltes-proba.sh` (üres próba-adatbázisba,
+  táblánkénti összevetés) — helyben bizonyítva; a tárhelyi beállítás: `ATVIZSGALAS.md` 4.** Amint
   valódi beküldések érkeznek, működnie kell (cPanel backup + letöltés a NAS-ra). Még nem sürgős, de
   nem csúszhat a beküldés megnyitása utánra.
   ⚠ A 2026-os NAS-mentés tanulsága: a `pg_dump | gzip` a gzip sikerét jelzi, nem a pg_dumpét —

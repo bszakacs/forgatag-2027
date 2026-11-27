@@ -533,4 +533,14 @@ window.fgTerkepSzerkeszto = function (root, wire) {
   }
   status(V.length + ' helyszín betöltve.', 'ok');
   render(); applyZoom();
+
+  /* ---- átlépés a Helyszínek lapjáról (?helyszin=<id>, PROMPT-23): a helyszín kiválasztva, a listában megkeresve,
+     ha a térképen van, felvillan; ha nincs, a listában kiemelve — innen húzható vagy koppintással elhelyezhető. ---- */
+  var elore = null;
+  try { elore = byId(new URLSearchParams(window.location.search).get('helyszin')); } catch (_) { }
+  if (elore) {
+    $('meSearch').value = elore.name;
+    flashOnMap(elore.id);
+    status(placed(elore) ? '„' + elore.name + '” kiválasztva.' : '„' + elore.name + '” még nincs a térképen — húzd rá, vagy koppints rá a listában, aztán a térképen a helyére.', 'ok');
+  }
 };

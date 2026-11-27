@@ -1,0 +1,22 @@
+/* A helyszínek lapja (resources/views/filament/pages/helyszinek*.blade.php). Az alap a menü-szerkesztőé (menu-szerkeszto.css,
+   fgm-); itt csak a helyszín-specifikus rész: átnéző számláló + szűrő, soronkénti jelzések. A Filament színváltozóira kötve. */
+.fgh-attekintes { margin-bottom: 1rem; }
+.fgh-osszes { margin: 0 0 .5rem; }
+.fgh-szurok { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .5rem; }
+.fgh-szuro { padding: .35rem .8rem; border-radius: 999px; font-size: .85rem; border: 1px solid var(--warning-500);
+    background: transparent; color: var(--gray-800); cursor: pointer; }
+.fgh-szuro-nulla { border-color: var(--gray-300); color: var(--gray-500); }
+.fgh-szuro-akt { background: var(--primary-500); border-color: var(--primary-500); color: #fff; }
+.dark .fgh-szuro { color: var(--gray-200); }
+.dark .fgh-szuro-nulla { border-color: var(--gray-700); color: var(--gray-500); }
+.dark .fgh-szuro-akt { color: var(--gray-950); }
+.fgh-kereso { flex: 1 1 12rem; min-width: 0; padding: .4rem .7rem; border-radius: .5rem; font-size: .875rem;
+    border: 1px solid var(--gray-300); background: #fff; color: var(--gray-900); }
+.dark .fgh-kereso { background: var(--gray-900); border-color: var(--gray-700); color: var(--gray-100); }
+
+.fgh-jelek { display: flex; flex-wrap: wrap; gap: .3rem .6rem; margin-top: .2rem; font-size: .78rem; color: var(--gray-500); }
+.fgh-jel { white-space: nowrap; }
+.fgh-jel-hiany { color: var(--warning-700); font-weight: 600; font-size: .78rem; }
+.dark .fgh-jel-hiany { color: var(--warning-400); }
+.fgh-link { color: var(--primary-600); text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+.dark .fgh-link { color: var(--primary-400); }

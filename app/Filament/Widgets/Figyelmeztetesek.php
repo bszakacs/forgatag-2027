@@ -46,6 +46,16 @@ class Figyelmeztetesek extends Widget
                     . implode(', ', $rossz) . '. A beküldő ezeknél csak az alapmezőket kapja. Javítás: a kategória visszaállítása, vagy a fejlesztő igazítja az űrlap leírását (App\Support\SubmissionForm).',
             ];
         }
+        // KATEGÓRIA NÉLKÜLI program (PROMPT-23): a kategória törlése árvásítja a programjait (2026-os döntés) — 2026-ban ez
+        // némán történt. A tesztprogram nem számít (élesítés előtt úgyis törlődik; a törléskor az értesítés megmondta).
+        $arva = ProgramItem::withoutGlobalScopes()->whereNull('category_id')->where('is_test', false)->count();
+        if ($arva > 0) {
+            $u[] = [
+                'cim' => "{$arva} program kategória nélkül van",
+                'szoveg' => 'Valószínűleg a kategóriájukat törölték. Kategória nélkül nem hagyhatók jóvá, és a programkereső kategória-szűrőjében '
+                    . 'nem jelennek meg. Javítás: Programok → Szűrők → „Kategória nélkül”, és mindegyiknek új kategóriát adni.',
+            ];
+        }
         if (($tobblet = MediaLapok::tobbletBlokkok()) > 0) {
             $u[] = [
                 'cim' => "A Videó archívum lapon {$tobblet} videós blokk nem látszik",
