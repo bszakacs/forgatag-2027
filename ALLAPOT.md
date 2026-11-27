@@ -548,8 +548,11 @@ A felhasználó **nem fejlesztő** — magyarul, laikusbarátan, tömören.
 
 ## Ami MOST folyik
 
-0. **Helyszínek és kategóriák az adminban (PROMPT-23, 2026-11-23)** — **kész helyben, NINCS feltolva és telepítve** (a PROMPT-22 három
-   javításával együtt megy ki). Telepítés után a naplóban egyszer: `… hiányzó helyszín pótolva` / `a 8 pótlandó helyszín már mind megvan`,
+0. **Helyszínek és kategóriák az adminban (PROMPT-23, 2026-11-23)** — **feltolva (`9d0020ec`, a PROMPT-22 javításai `f02fee06`) és
+   TELEPÍTVE (2026-11-27, a tulajdonos).** **Belépés nélkül élesben mérve:** `/admin/helyszinek`, `/admin/kategoriak`, `/admin/kategoriak/create`
+   → 302 a belépésre (az útvonalak élnek); `helyszin-szerkeszto.css` és az új `terkep-szerkeszto.js` 200; a publikus `/helyszinek` 0,41 s,
+   `/programok` 0,61 s (változatlan). **PROMPT-22 élesben:** `forgatag.ro/forgatag2027/public/index.php` → **403** (eddig 500), `/storage/…` → 404.
+   **Belépve még NEM mérve** (lent). A telepítés naplójában egyszer: `… hiányzó helyszín pótolva` / `a 8 pótlandó helyszín már mind megvan`,
    onnantól `a helyszín-pótlás … egyszeri lépése már lefutott`. **Élesben megnézendő (belépve):** Tartalom → Helyszínek (a három számláló,
    egy helyszín „térkép ↗”), egy próba-helyszín felvétele → megjelenik-e a `/bekuldes` helyszínválasztójában → törlése; Tartalom →
    Kategóriák → egy kategória törlés-ablaka (csak megnyitni, NEM törölni); **kategóriagazda-fiókkal** a `/admin/helyszinek` és
