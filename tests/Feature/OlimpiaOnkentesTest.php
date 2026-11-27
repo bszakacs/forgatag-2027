@@ -237,7 +237,8 @@ class OlimpiaOnkentesTest extends TestCase
         $this->assertSame(VolunteerStatus::New, $a->status);
         $this->assertSame(\App\Support\Onkentes::HOZZAJARULAS, $a->privacy_text);
         // A dokumentum webről nem érhető el (a lemez nyilvános címe sincs) — csak az admin útvonalán.
-        $this->get('/storage/' . $a->parental_consent_path)->assertStatus(403);
+        // PROMPT-22: az általános /storage/… útvonal a zárt tárra MEG SZŰNT (config/filesystems.php 'serve' => false) → 404.
+        $this->get('/storage/' . $a->parental_consent_path)->assertNotFound();
         Mail::assertSent(Mailable::class, fn (Mailable $m) => $m->hasTo('onkentes@forgatag.test') && ! str_contains($m->szoveg, 'Pollenallergia'));
 
         // törléskor a fájlok is mennek

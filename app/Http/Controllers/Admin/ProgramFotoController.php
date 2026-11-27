@@ -32,7 +32,10 @@ class ProgramFotoController extends Controller
         abort_unless(Gate::allows('view', $p) && $p->hasPhotoFile(), 404);
 
         $zart = Storage::disk('local');
-        $fejlec = ['Cache-Control' => 'private, max-age=3600', 'X-Content-Type-Options' => 'nosniff'];
+        // NO-STORE (PROMPT-22, mérve): a korábbi „private, max-age=3600” mellett a böngésző egy órán át megőrizte a még nem
+        // nyilvános fotót, és KILÉPÉS UTÁN a következő belépő (pl. arculat-szerkesztő) ugyanazon a gépen a szerver 404-e
+        // helyett a tárolt példányt kapta. A jog minden kérésnél a szerveren dőljön el.
+        $fejlec = ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff'];
 
         if (! $request->boolean('kis')) {
             return $zart->response($p->photo_path, null, $fejlec);

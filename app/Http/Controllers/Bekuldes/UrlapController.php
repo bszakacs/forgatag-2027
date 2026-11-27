@@ -127,7 +127,8 @@ class UrlapController extends Controller
         $p = $this->sajatProgram($program);
         abort_unless($p->photo_path && Storage::disk('local')->exists($p->photo_path), 404);
 
-        return Storage::disk('local')->response($p->photo_path, null, ['Cache-Control' => 'private, max-age=3600']);
+        // NO-STORE (PROMPT-22): a még nem nyilvános fotó ne maradjon a böngészőben (közös gépen a következő felhasználó látná).
+        return Storage::disk('local')->response($p->photo_path, null, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }
 
     /** Más programgazda programja: 404 (azt se áruljuk el, hogy létezik). */

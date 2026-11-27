@@ -251,8 +251,19 @@ class SorSzintuJogTest extends TestCase
         $this->get("/admin/programok/{$this->sajat->id}")->assertOk()->assertSee('Saját borkóstoló');
         $this->get("/admin/programok/{$this->idegen->id}")->assertNotFound();
         $this->get("/admin/programok/{$this->idegen->id}/edit")->assertNotFound();
-        $this->get("/admin/programok/{$this->sajat->id}/foto")->assertOk();
+        $foto = $this->get("/admin/programok/{$this->sajat->id}/foto")->assertOk();
         $this->get("/admin/programok/{$this->idegen->id}/foto")->assertNotFound();
+        // PROMPT-22: a nem nyilvános fotó ne maradjon a böngészőben (kilépés után a következő belépő látta volna).
+        $this->assertStringContainsString('no-store', (string) $foto->headers->get('Cache-Control'));
+    }
+
+    public function test_zart_tar_nincs_altalanos_storage_utvonalon(): void
+    {
+        // PROMPT-22: a zárt tár (beküldött fotók, önkéntes-dokumentumok) csak a jog-ellenőrző vezérlőkön át — aláírt
+        // /storage/... címmel sem.
+        Storage::disk('local')->put('onkentesek/2027/proba.pdf', '%PDF-1.4');
+        $this->get('/storage/onkentesek/2027/proba.pdf')->assertNotFound();
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('storage.local'));
     }
 
     public function test_6_livewire_rekord_csere_sem_nyit_ki(): void
@@ -355,6 +366,7 @@ class SorSzintuJogTest extends TestCase
         // Ugyanabban a böngészőben: borkerti kategóriagazda (web) ÉS téka-programgazda (bekuldo).
         $this->actingAs($this->gazda, 'web');
         $this->actingAs($beku, 'bekuldo')->get('/bekuldes/sajat')->assertOk()->assertSee('Idegen könyvbemutató');
-        $this->actingAs($beku, 'bekuldo')->get("/bekuldes/program/{$this->idegen->id}/foto")->assertOk();
+        $foto = $this->actingAs($beku, 'bekuldo')->get("/bekuldes/program/{$this->idegen->id}/foto")->assertOk();
+        $this->assertStringContainsString('no-store', (string) $foto->headers->get('Cache-Control'));
     }
 }

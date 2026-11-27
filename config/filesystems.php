@@ -58,7 +58,9 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // KI (PROMPT-22): a zárt tár (beküldött fotók, önkéntes-dokumentumok — kiskorúak adatai) SEMMILYEN általános
+            // /storage/... útvonalon ne legyen kiszolgálható, aláírt címmel sem. Csak a saját, jog-ellenőrző vezérlők adják ki.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

@@ -8,6 +8,12 @@ Require all granted
 
     RewriteEngine On
 
+    # Az alkalmazas CSAK a sajat aldomainjen fusson (PROMPT-22): a mappa a fodomain public_html-jeben is ott van, igy
+    # a forgatag.ro/forgatag2027/public/ cimen egy MASODIK bejarat nyilna (ma a fodomain regebbi PHP-ja miatt 500-at ad,
+    # de egy PHP-frissites utan az admin-belepes is ott lenne). Ezt a cimet tiltjuk.
+    RewriteCond %{REQUEST_URI} ^/forgatag2027(/|$) [NC]
+    RewriteRule ^ - [F]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
