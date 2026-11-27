@@ -4,7 +4,7 @@
 > **Ezt a fájlt minden kör VÉGÉN frissíteni kell** — a 2026-os `HANDOFF.md` azért vált
 > használhatatlanná, mert senki nem frissítette.
 
-**Utolsó frissítés:** 2026-11-23 (PROMPT-23: helyszínek és kategóriák az adminban — kész helyben, telepítendő; előtte PROMPT-22: átvizsgálás, `ATVIZSGALAS.md`)
+**Utolsó frissítés:** 2026-11-27 (PROMPT-23: helyszínek és kategóriák az adminban — **TELEPÍTVE és élesben, belépve mérve**; a PROMPT-22 három javítása is kint és mérve. Hátra: a napi mentés cronja a tárhelyen — `ATVIZSGALAS.md` 4.)
 
 ---
 
@@ -515,7 +515,7 @@ A felhasználó **nem fejlesztő** — magyarul, laikusbarátan, tömören.
     „ugyanaz a kártya”) · a felugró ablak „Mentés” gombja megjelölve sem színeződik (2026-ban sem) · a régi 2026-os böngészőbeli kedvencek
     (más kulccsal, 2026-os programokra) nem jönnek át · a kedvenclisták nem évülnek el (később takarítható: ami egy évig nem változott).
 
-- **Helyszínek és kategóriák az adminban** (`PROMPT-23`, 2026-11-23) — **kész HELYBEN, még NINCS kint.** Az `ATVIZSGALAS.md` 7. nyitott
+- **Helyszínek és kategóriák az adminban** (`PROMPT-23`, 2026-11-23) — **kész, TELEPÍTVE (2026-11-27) és élesben mérve** (lásd „MOST folyik”). Az `ATVIZSGALAS.md` 7. nyitott
   pontja lezárva. Menü: **Tartalom → Helyszínek** és **Tartalom → Kategóriák** (nincs új főmenüpont). Részletek: CLAUDE.md 8. pont.
   - **Helyszínek** (`/admin/helyszinek`): saját fa-szerkesztő a menü mintájára, bővítmény nélkül — **fogd-és-vidd** egy másik helyszín alá
     (terme lesz) vagy a fő szintre, és **nyíl-gombok** (→ a fölötte álló helyszín terme lesz, ← önálló lesz) — mobilon ez a biztos út;
@@ -567,7 +567,7 @@ A felhasználó **nem fejlesztő** — magyarul, laikusbarátan, tömören.
 
 0. **Az élesítés előtti átvizsgálás (PROMPT-22, 2026-11-23)** — **kész helyben; a jelentés: `ATVIZSGALAS.md`** (mit, hogyan, mérhető eredménnyel).
    · **Adatszivárgást, kívülről elérhető személyes adatot NEM találtam** (8 szerepkör × 36 cím böngészőből, helyben; kijelentkezve helyben és élesben).
-   · **3 javítás, helyben tesztelve, NINCS kint:** (1) a jóvá nem hagyott fotó `no-store` (eddig a böngésző egy órán át megőrizte → kilépés
+   · **3 javítás — TELEPÍTVE (2026-11-27, `f02fee06`), élesben mérve: fotó `no-store, private`, a második bejárat 403:** (1) a jóvá nem hagyott fotó `no-store` (eddig a böngésző egy órán át megőrizte → kilépés
      után a következő belépő ugyanazon a gépen látta — mérve, a javítás után visszamérve: 404); (2) a zárt tár általános `/storage/…`
      útvonala megszűnt (`serve => false`); (3) `public/.htaccess`: a `forgatag.ro/forgatag2027/…` cím tiltva (ma 500, egy fődomain-PHP-frissítés
      után második bejárat lenne). **271 teszt zöld.**
